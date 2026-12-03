@@ -2,8 +2,12 @@ import { User } from "../model/user.model.js";
 import { AUDIT_ACTIONS } from "../model/auditLog.model.js";
 import { recordAudit } from "./audit.service.js";
 import { ApiError } from "../utils/ApiError.js";
+import jwt from "jsonwebtoken";
 
-export const registerService = async ({ name, email, password }, context = {}) => {
+export const registerService = async (
+  { name, email, password },req,res,
+  context = {},
+) => {
   const normalizedEmail = email.trim().toLowerCase();
 
   const existingUser = await User.exists({ email: normalizedEmail });
@@ -23,7 +27,14 @@ export const registerService = async ({ name, email, password }, context = {}) =
   // Password is hashed by the pre("save") hook in the model.
   // A concurrent duplicate insert still fails with E11000 and is mapped to 409 by errorHandler.
   const user = await User.create({ name, email: normalizedEmail, password });
-
+  //set access token and refresh token
+  const accessToken = jwt.sign(
+    { userId: user._id },
+    process.env.JWT_ACCESS_SECRET,
+    { expiresIn: process.env.JWT_ACCESS_SECRET_EXPIRES },
+  );
+  //save token in cookie
+  // res.cookie("at256key1900",accessToken)
   await recordAudit({
     action: AUDIT_ACTIONS.USER_REGISTERED,
     actor: user._id, // self-registration: the new user is the actor
@@ -34,5 +45,5 @@ export const registerService = async ({ name, email, password }, context = {}) =
     context,
   });
 
-  return user.toJSON(); // password stripped via schema toJSON transform
+  return {user,accessToken}; // password stripped via schema toJSON transform
 };
