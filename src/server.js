@@ -31,6 +31,6 @@ process.on("uncaughtException", (err) => {
 // connect to DB first, then accept traffic
 await connectDB()
 app.listen(PORT, () => {
-    connectProducer()
+    // connectProducer()
     logger.info(`Server running on port ${PORT}`)
 })

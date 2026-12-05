@@ -3,6 +3,7 @@ import { AUDIT_ACTIONS } from "../model/auditLog.model.js";
 import { recordAudit } from "./audit.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
+import { sendEmails } from "../utils/sendEmail.js";
 
 export const registerService = async (
   { name, email, password },
@@ -44,6 +45,41 @@ export const registerService = async (
     metadata: { name: user.name },
     context,
   });
+  await sendEmails({to:user.email,subject:"account verification request",html:"<b>Hello world?</b>"})
+  return { user, accessToken }; // password stripped via schema toJSON transform
+};
 
-  return {user,accessToken}; // password stripped via schema toJSON transform
+export const loginService = async (
+  {  email, password },
+  context = {}
+) => {
+  console.log(password)
+  
+  const normalizedEmail = email.trim().toLowerCase();
+  console.log(normalizedEmail)
+  const user = await User.findOne({email:normalizedEmail}).select("password")
+  console.log("User : ",user)
+  if(!user){
+    throw ApiError.notFound("Invalid Credentials.")
+  }
+  const checkPass = await user.comparePassword(password,user.password)
+  if(!checkPass){
+    throw ApiError.unauthorized("Inavlid Credentials Entered.")
+  }
+    const accessToken = jwt.sign(
+    { userId: user._id },
+    process.env.JWT_ACCESS_SECRET,
+    { expiresIn: process.env.JWT_ACCESS_SECRET_EXPIRES },
+  );
+  // TODO:
+    await recordAudit({
+    action: AUDIT_ACTIONS.USER_LOGIN,
+    actor: user._id, // self-registration: the new user is the actor
+    actorEmail: user.email,
+    resource: { type: "User", id: user._id },
+    description: `Account Login for ${user.email}`,
+    metadata: { name: user.name },
+    context,
+  });
+  return {user,accessToken}
 };

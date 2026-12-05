@@ -46,7 +46,7 @@ userSchema.pre("save",async function(){
 //create custom method for custom password
 
 userSchema.methods.comparePassword  = async function (password){
-   const comparePass = bcrypt.compare(password,this.password)
+   const comparePass = await bcrypt.compare(password,this.password)
    return comparePass
 }
 
