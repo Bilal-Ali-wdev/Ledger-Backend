@@ -4,8 +4,6 @@ import { getRequestContext } from "../service/audit.service.js";
 export const register = async (req, res) => {
   const { user, accessToken } = await registerService(
     req.body,
-    req,
-    res,
     getRequestContext(req),
   );
   res.cookie("accessToken", accessToken, {

@@ -1,7 +1,10 @@
 import { AuditLog } from "../model/auditLog.model.js";
 import { logger } from "../config/logger.js";
-
+import { sendAuditLog } from "../config/kafka.js";
 /** Pull who/where info from an Express request. */
+
+export const AUDIT_TOPIC = "audit-logs";
+
 export const getRequestContext = (req) => ({
   ip: req.ip || req.socket?.remoteAddress || null,
   userAgent: req.get?.("user-agent") || null,

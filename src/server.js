@@ -5,6 +5,7 @@ import { logger } from "./config/logger.js";
 //Routes
 import authRoutes from "./routes/user.routes.js"
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
+import { connectProducer } from "./config/kafka.js";
 
 const PORT = process.env.PORT || 5000
 
@@ -30,5 +31,6 @@ process.on("uncaughtException", (err) => {
 // connect to DB first, then accept traffic
 await connectDB()
 app.listen(PORT, () => {
+    connectProducer()
     logger.info(`Server running on port ${PORT}`)
 })

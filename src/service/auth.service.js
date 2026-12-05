@@ -5,7 +5,7 @@ import { ApiError } from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 
 export const registerService = async (
-  { name, email, password },req,res,
+  { name, email, password },
   context = {},
 ) => {
   const normalizedEmail = email.trim().toLowerCase();
