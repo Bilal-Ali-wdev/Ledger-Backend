@@ -4,6 +4,8 @@ import { connectDB } from "./config/db.js";
 import { logger } from "./config/logger.js";
 //Routes
 import authRoutes from "./routes/user.routes.js"
+import accountRoutes from "./routes/account.routes.js"
+import transactionRoutes from "./routes/transactions.routes.js"
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js"
 import { connectProducer } from "./config/kafka.js";
 
@@ -14,6 +16,8 @@ app.get("/api/v1",(req,res)=>{
 })
 
 app.use("/api/v1/auth",authRoutes)
+app.use("/api/v1/account",accountRoutes)
+app.use("/api/v1/transaction",transactionRoutes)
 
 // must be registered after all routes
 app.use(notFoundHandler)
