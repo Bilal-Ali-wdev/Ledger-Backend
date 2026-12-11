@@ -41,6 +41,11 @@ ledgerSchema.pre("updateMany",preventLedgerModification)
 ledgerSchema.pre("updateOne",preventLedgerModification)
 ledgerSchema.pre("replaceOne",preventLedgerModification)
 ledgerSchema.pre("remove",preventLedgerModification)
-ledgerSchema.pre("save",preventLedgerModification)
+// create() uses save() internally, so allow new entries and block only edits to existing ones
+ledgerSchema.pre("save",function(){
+    if(!this.isNew){
+        preventLedgerModification()
+    }
+})
 
 export const Ledger = mongoose.model("Ledger",ledgerSchema)
