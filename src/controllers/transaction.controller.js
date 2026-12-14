@@ -8,9 +8,14 @@ import { sendEmails } from "../utils/sendEmail.js";
 export const createTranscations = async (req, res) => {
   let session;
   try {
-    const { from_account, to_account, amount, idempotent_key } = req.body;
+    console.log(req.user._id.toString());
+    
+    if(!req.user._id){
+      return res.status(401).json({message:"Unuthorized!"})
+  }
+    const { to_account, amount, idempotent_key } = req.body;
     const [fromAccount, toAccount] = await Promise.all([
-      Account.findById(from_account),
+      Account.findOne({userId:req.user._id.toString()}),
       Account.findById(to_account),
     ]);
     if (!fromAccount) {
@@ -56,7 +61,7 @@ export const createTranscations = async (req, res) => {
       });
     }
     //drive sender account balance
-    const balance = await fromAccount.getBalance(from_account);
+    const balance = await fromAccount.getBalance(fromAccount._id);
     if (balance < amount) {
       return res.status(400).json({
         message: `Insufficient Balance , Current balance is this ${balance} and requested amount is ${amount}`,
@@ -71,7 +76,7 @@ export const createTranscations = async (req, res) => {
     const [transaction] = await Transaction.create(
       [
         {
-          fromAccount: from_account,
+          fromAccount: fromAccount._id,
           toAccount: to_account,
           amount,
           idempotencyKey: idempotent_key,
@@ -85,7 +90,7 @@ export const createTranscations = async (req, res) => {
     await Ledger.create(
       [
         {
-          accountId: from_account,
+          accountId: fromAccount._id,
           transactionId: transaction._id,
           type: "DEBIT",
           amount,
