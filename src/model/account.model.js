@@ -28,10 +28,11 @@ const accountSchema = new mongoose.Schema({
     }
 },{timestamps:true})
 
-accountSchema.methods.getBalance =  async function(id){
+accountSchema.methods.getBalance =  async function(){
    const balanceData = await Ledger.aggregate([
     {
-        $match:{account: id}
+        // aggregate() does not cast types, so match on this._id (already an ObjectId)
+        $match:{accountId: this._id}
     },
     {
         $group:{

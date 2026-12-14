@@ -61,7 +61,7 @@ export const createTranscations = async (req, res) => {
       });
     }
     //drive sender account balance
-    const balance = await fromAccount.getBalance(fromAccount._id);
+    const balance = await fromAccount.getBalance();
     if (balance < amount) {
       return res.status(400).json({
         message: `Insufficient Balance , Current balance is this ${balance} and requested amount is ${amount}`,
