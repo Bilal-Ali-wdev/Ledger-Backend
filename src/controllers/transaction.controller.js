@@ -26,6 +26,7 @@ export const createTranscations = async (req, res) => {
     if (!toAccount) {
       return res.status(400).json({ message: "Reciever Account not found ." });
     }
+    console.log("idempotent_key : ",idempotent_key)
     //if we get boht account
     // so next validate idempotent key
     const isTransactionAlreadyExist = await Transaction.findOne({
@@ -64,7 +65,7 @@ export const createTranscations = async (req, res) => {
     const balance = await fromAccount.getBalance();
     if (balance < amount) {
       return res.status(400).json({
-        message: `Insufficient Balance , Current balance is this ${balance} and requested amount is ${amount}`,
+        message: `Insufficient Balance , Current balance is ${balance} and requested amount is ${amount}`,
       });
     }
     //create transactions
